@@ -40,12 +40,12 @@
             trbLineWidth = new TrackBar();
             btnOpenFile = new Button();
             btnSaveFile = new Button();
-            picCanvas = new PictureBox();
+            PicCanvas = new PictureBox();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
             groupBox3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)trbLineWidth).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)picCanvas).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)PicCanvas).BeginInit();
             SuspendLayout();
             // 
             // lblAppName
@@ -64,7 +64,7 @@
             groupBox1.Controls.Add(btnCircle);
             groupBox1.Controls.Add(btnRectangle);
             groupBox1.Controls.Add(btnLine);
-            groupBox1.Font = new Font("맑은 고딕 Semilight", 9F, FontStyle.Regular, GraphicsUnit.Point, 129);
+            groupBox1.Font = new Font("맑은 고딕 Semilight", 9F);
             groupBox1.Location = new Point(43, 116);
             groupBox1.Name = "groupBox1";
             groupBox1.Size = new Size(356, 95);
@@ -98,7 +98,7 @@
             // 
             // btnLine
             // 
-            btnLine.Font = new Font("맑은 고딕 Semilight", 9F, FontStyle.Regular, GraphicsUnit.Point, 129);
+            btnLine.Font = new Font("맑은 고딕 Semilight", 9F);
             btnLine.Image = (Image)resources.GetObject("btnLine.Image");
             btnLine.ImageAlign = ContentAlignment.TopCenter;
             btnLine.Location = new Point(3, 27);
@@ -112,6 +112,7 @@
             // groupBox2
             // 
             groupBox2.Controls.Add(cmbColor);
+            groupBox2.Font = new Font("맑은 고딕", 9F, FontStyle.Regular, GraphicsUnit.Point, 129);
             groupBox2.Location = new Point(405, 116);
             groupBox2.Name = "groupBox2";
             groupBox2.Size = new Size(195, 95);
@@ -132,6 +133,7 @@
             // groupBox3
             // 
             groupBox3.Controls.Add(trbLineWidth);
+            groupBox3.Font = new Font("맑은 고딕", 9F, FontStyle.Regular, GraphicsUnit.Point, 129);
             groupBox3.Location = new Point(638, 116);
             groupBox3.Name = "groupBox3";
             groupBox3.Size = new Size(195, 95);
@@ -148,38 +150,41 @@
             // 
             // btnOpenFile
             // 
+            btnOpenFile.BackColor = Color.LemonChiffon;
+            btnOpenFile.ForeColor = Color.Black;
             btnOpenFile.Location = new Point(848, 138);
             btnOpenFile.Name = "btnOpenFile";
             btnOpenFile.Size = new Size(112, 73);
             btnOpenFile.TabIndex = 1;
             btnOpenFile.Text = "열기";
-            btnOpenFile.UseVisualStyleBackColor = true;
+            btnOpenFile.UseVisualStyleBackColor = false;
             // 
             // btnSaveFile
             // 
+            btnSaveFile.BackColor = Color.LightSteelBlue;
             btnSaveFile.Location = new Point(966, 138);
             btnSaveFile.Name = "btnSaveFile";
             btnSaveFile.Size = new Size(112, 73);
             btnSaveFile.TabIndex = 5;
             btnSaveFile.Text = "저장";
-            btnSaveFile.UseVisualStyleBackColor = true;
+            btnSaveFile.UseVisualStyleBackColor = false;
             // 
-            // picCanvas
+            // PicCanvas
             // 
-            picCanvas.BackColor = SystemColors.ButtonHighlight;
-            picCanvas.BorderStyle = BorderStyle.FixedSingle;
-            picCanvas.Location = new Point(46, 217);
-            picCanvas.Name = "picCanvas";
-            picCanvas.Size = new Size(1541, 670);
-            picCanvas.TabIndex = 6;
-            picCanvas.TabStop = false;
+            PicCanvas.BackColor = SystemColors.ButtonHighlight;
+            PicCanvas.BorderStyle = BorderStyle.FixedSingle;
+            PicCanvas.Location = new Point(26, 217);
+            PicCanvas.Name = "PicCanvas";
+            PicCanvas.Size = new Size(1541, 670);
+            PicCanvas.TabIndex = 6;
+            PicCanvas.TabStop = false;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1599, 899);
-            Controls.Add(picCanvas);
+            Controls.Add(PicCanvas);
             Controls.Add(btnSaveFile);
             Controls.Add(btnOpenFile);
             Controls.Add(groupBox3);
@@ -193,7 +198,7 @@
             groupBox3.ResumeLayout(false);
             groupBox3.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)trbLineWidth).EndInit();
-            ((System.ComponentModel.ISupportInitialize)picCanvas).EndInit();
+            ((System.ComponentModel.ISupportInitialize)PicCanvas).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -211,6 +216,6 @@
         private TrackBar trbLineWidth;
         private Button btnOpenFile;
         private Button btnSaveFile;
-        private PictureBox picCanvas;
+        private PictureBox PicCanvas;
     }
 }
