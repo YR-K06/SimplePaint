@@ -38,6 +38,8 @@ namespace SimplePaint
             btnRectangle.Click+= btnRectangle_Click;
             btnCircle.Click+= btnCircle_Click;
 
+            btnSaveFile.Click += btnSaveFile_Click;
+
             // 색상콤보박스이벤트연결
             cmbColor.SelectedIndexChanged+= cmbColor_SelectedIndexChanged;
             cmbColor.SelectedIndex= 0;  // 기본값: Black
@@ -145,7 +147,34 @@ namespace SimplePaint
         {
             currentLineWidth = trbLineWidth.Value; 
         }
+        private void btnSaveFile_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog();
 
+            sfd.Filter = "PNG 파일 (*.png)|*.png|JPG 파일 (*.jpg)|*.jpg|BMP 파일 (*.bmp)|*.bmp";
+            sfd.Title = "이미지 저장";
+            sfd.FileName = "image";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                ImageFormat format = ImageFormat.Png;
+
+                switch (sfd.FilterIndex)
+                {
+                    case 1:
+                        format = ImageFormat.Png;
+                        break;
+                    case 2:
+                        format = ImageFormat.Jpeg;
+                        break;
+                    case 3:
+                        format = ImageFormat.Bmp;
+                        break;
+                }
+
+                canvasBitmap.Save(sfd.FileName, format);
+            }
+        }
 
     }
 }
