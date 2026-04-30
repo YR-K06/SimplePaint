@@ -3,178 +3,203 @@ namespace SimplePaint
     using System;
     using System.Drawing;
     using System.Drawing.Imaging;
-    using System.Drawing.Printing;
     using System.Windows.Forms;
     using System.Drawing.Drawing2D;
+    using System.IO;
+
     public partial class Form1 : Form
     {
-        enum ToolType{ Line, Rectangle, Circle }  // 사용할도형타입
-        private Bitmap canvasBitmap;          // 실제그림이저장되는비트맵
-        private Graphics canvasGraphics;      // 비트맵위에그리기위한객체
-        private bool isDrawing= false;       // 현재드래그중인지여부
-        private Point startPoint;             // 드래그시작점
-        private Point endPoint;               // 드래그끝점
-        private ToolType currentTool= ToolType.Line;  // 현재선택된도형
-        private Color currentColor= Color.Black;      // 현재색상
-        private int currentLineWidth= 2;              // 현재선두께
+        enum ToolType { Line, Rectangle, Circle }
+
+        private Bitmap canvasBitmap;
+        private Graphics canvasGraphics;
+        private bool isDrawing = false;
+        private Point startPoint;
+        private Point endPoint;
+
+        private ToolType currentTool = ToolType.Line;
+        private Color currentColor = Color.Black;
+        private int currentLineWidth = 2;
+
+        private float zoom = 1.0f;
 
         public Form1()
         {
             InitializeComponent();
-            // 디자이너에서 변경이 적용되지 않을 경우 런타임에서 강제로 굵게 설정
-            groupBox1.Font = new Font(groupBox1.Font.FontFamily, groupBox1.Font.Size, FontStyle.Bold);
-            // 캔버스초기화
-            canvasBitmap= new Bitmap(PicCanvas.Width, PicCanvas.Height);
-            canvasGraphics= Graphics.FromImage(canvasBitmap);
-            canvasGraphics.Clear(Color.White);   // 캔버스를흰색으로초기화
 
-            // 마우스이벤트연결
-            PicCanvas.MouseDown+= PicCanvas_MouseDown;
-            PicCanvas.MouseMove+= PicCanvas_MouseMove;
-            PicCanvas.MouseUp+= PicCanvas_MouseUp;// picCanvas가다시그려질때PicCanvas_Paint함수를실행하도록연결
-            PicCanvas.Paint+= PicCanvas_Paint;// 도형선택버튼이벤트연결
+            panelCanvas.AutoScroll = true;
 
-            btnLine.Click+= btnLine_Click;
-            btnRectangle.Click+= btnRectangle_Click;
-            btnCircle.Click+= btnCircle_Click;
+            canvasBitmap = new Bitmap(PicCanvas.Width, PicCanvas.Height);
+            canvasGraphics = Graphics.FromImage(canvasBitmap);
+            canvasGraphics.Clear(Color.White);
 
+            PicCanvas.MouseDown += PicCanvas_MouseDown;
+            PicCanvas.MouseMove += PicCanvas_MouseMove;
+            PicCanvas.MouseUp += PicCanvas_MouseUp;
+            PicCanvas.Paint += PicCanvas_Paint;
+
+            btnLine.Click += (s, e) => currentTool = ToolType.Line;
+            btnRectangle.Click += (s, e) => currentTool = ToolType.Rectangle;
+            btnCircle.Click += (s, e) => currentTool = ToolType.Circle;
+
+            btnOpenFile.Click += btnOpenFile_Click;
             btnSaveFile.Click += btnSaveFile_Click;
 
-            // 색상콤보박스이벤트연결
-            cmbColor.SelectedIndexChanged+= cmbColor_SelectedIndexChanged;
-            cmbColor.SelectedIndex= 0;  // 기본값: Black
+            cmbColor.SelectedIndexChanged += cmbColor_SelectedIndexChanged;
+            cmbColor.SelectedIndex = 0;
 
-            // 선두께트랙바이벤트연결
-            trbLineWidth.Minimum= 1;    // 최소값
-            trbLineWidth.Maximum= 10;   // 최대값
-            trbLineWidth.Value= 2;
-            trbLineWidth.ValueChanged+= trbLineWidth_ValueChanged;
+            trbLineWidth.Minimum = 1;
+            trbLineWidth.Maximum = 10;
+            trbLineWidth.Value = 2;
+            trbLineWidth.ValueChanged += (s, e) => currentLineWidth = trbLineWidth.Value;
+
+            // ⭐ 확대/축소 핵심 설정
+            trbZoom.Minimum = 1;   // 0.1배
+            trbZoom.Maximum = 50;  // 5.0배
+            trbZoom.Value = 10;    // 1.0배
+            trbZoom.ValueChanged += trbZoom_ValueChanged;
         }
+
+        // Designer에 등록된 클릭 이벤트 핸들러가 없어서 빌드 에러가 발생함
+        private void PicCanvas_Click(object sender, EventArgs e)
+        {
+            // 현재 클릭에 특별한 동작은 없음(필요하면 여기에 구현)
+        }
+        private Point GetRealPoint(Point p)
+        {
+            return new Point((int)(p.X / zoom), (int)(p.Y / zoom));
+        }
+
         private void PicCanvas_MouseDown(object sender, MouseEventArgs e)
         {
-            isDrawing = true;             // 드래그시작
-            startPoint= e.Location;      // 시작점저장
-        }
-        private void PicCanvas_MouseMove(object sender, MouseEventArgs e){if (!isDrawing) return;       // 그림그리기와상관없는마우스움직임은무시
-        endPoint= e.Location;        // 현재위치갱신
-            // picCanvas를다시그려라(Paint 이벤트를발생시킨다)
-        PicCanvas.Invalidate();       // 화면다시그리기(미리보기)
+            isDrawing = true;
+            startPoint = GetRealPoint(e.Location);
         }
 
+        private void PicCanvas_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!isDrawing) return;
+            endPoint = GetRealPoint(e.Location);
+            PicCanvas.Invalidate();
+        }
 
         private void PicCanvas_MouseUp(object sender, MouseEventArgs e)
         {
-            if (!isDrawing) return; 
-            // 그림그리기와상관없는마우스움직임은무시
-            isDrawing= false;          // 드래그종료
-            endPoint= e.Location;
+            if (!isDrawing) return;
 
-            // 실제비트맵에도형그리기(확정)
-            using (Pen pen= new Pen(currentColor, currentLineWidth))
+            isDrawing = false;
+            endPoint = GetRealPoint(e.Location);
+
+            using (Pen pen = new Pen(currentColor, currentLineWidth))
             {
                 DrawShape(canvasGraphics, pen, startPoint, endPoint);
             }
-            PicCanvas.Invalidate();     // 다시그려서결과반영, Paint 이벤트발생
+
+            PicCanvas.Invalidate();
         }
 
         private void PicCanvas_Paint(object sender, PaintEventArgs e)
         {
+            e.Graphics.ScaleTransform(zoom, zoom);
             e.Graphics.DrawImage(canvasBitmap, 0, 0);
-            if (!isDrawing) return;// 점선펜(미리보기용)
-            using (Pen previewPen= new Pen(currentColor, currentLineWidth))
+
+            if (!isDrawing) return;
+
+            using (Pen previewPen = new Pen(currentColor, currentLineWidth))
             {
-                previewPen.DashStyle= DashStyle.Dash;
+                previewPen.DashStyle = DashStyle.Dash;
                 DrawShape(e.Graphics, previewPen, startPoint, endPoint);
             }
         }
 
         private void DrawShape(Graphics g, Pen pen, Point p1, Point p2)
         {
-            Rectangle rect = GetRectangle(p1, p2);
-            switch (currentTool) {
+            Rectangle rect = new Rectangle(
+                Math.Min(p1.X, p2.X),
+                Math.Min(p1.Y, p2.Y),
+                Math.Abs(p1.X - p2.X),
+                Math.Abs(p1.Y - p2.Y));
+
+            switch (currentTool)
+            {
                 case ToolType.Line:
                     g.DrawLine(pen, p1, p2);
                     break;
                 case ToolType.Rectangle:
                     g.DrawRectangle(pen, rect);
                     break;
-                case ToolType.Circle
-                : g.DrawEllipse(pen, rect);
+                case ToolType.Circle:
+                    g.DrawEllipse(pen, rect);
                     break;
             }
-        }
-
-        private Rectangle GetRectangle(Point p1, Point p2) 
-        {
-            return new Rectangle(
-                Math.Min(p1.X, p2.X),
-                Math.Min(p1.Y, p2.Y),
-                Math.Abs(p1.X - p2.X),
-                Math.Abs(p1.Y - p2.Y)); 
-        }
-
-        private void btnLine_Click(object sender, EventArgs e) { 
-            currentTool = ToolType.Line; 
-        }
-        private void btnRectangle_Click(object sender, EventArgs e) { 
-            currentTool = ToolType.Rectangle;
-        }
-        private void btnCircle_Click(object sender, EventArgs e) {
-            currentTool = ToolType.Circle; 
         }
 
         private void cmbColor_SelectedIndexChanged(object sender, EventArgs e)
         {
             switch (cmbColor.SelectedIndex)
             {
-                case 0: // Black 검정
-                        currentColor= Color.Black;
-                    break;
-                case 1: // Red 빨강
-                currentColor= Color.Red;break;
-                case 2: // Blue 파랑
-                currentColor= Color.Blue;
-                    break;
-                case 3: // Green 녹색
-                currentColor= Color.Green;
-                    break;
-                default:currentColor= Color.Black;
-                    break;
+                case 0: currentColor = Color.Black; break;
+                case 1: currentColor = Color.Red; break;
+                case 2: currentColor = Color.Blue; break;
+                case 3: currentColor = Color.Green; break;
             }
         }
 
-        private void trbLineWidth_ValueChanged(object sender, EventArgs e)
+        private void trbZoom_ValueChanged(object sender, EventArgs e)
         {
-            currentLineWidth = trbLineWidth.Value; 
+            zoom = trbZoom.Value / 10.0f;
+
+            PicCanvas.Width = (int)(canvasBitmap.Width * zoom);
+            PicCanvas.Height = (int)(canvasBitmap.Height * zoom);
+
+            PicCanvas.Invalidate();
         }
+
+        private void btnOpenFile_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog ofd = new OpenFileDialog();
+            ofd.Filter = "이미지 파일 (*.png;*.jpg;*.bmp)|*.png;*.jpg;*.bmp";
+
+            if (ofd.ShowDialog() == DialogResult.OK)
+            {
+                if (canvasGraphics != null) canvasGraphics.Dispose();
+                if (canvasBitmap != null) canvasBitmap.Dispose();
+
+                using (Image img = Image.FromFile(ofd.FileName))
+                {
+                    canvasBitmap = new Bitmap(img);
+                }
+
+                canvasGraphics = Graphics.FromImage(canvasBitmap);
+
+                zoom = 1.0f;
+                trbZoom.Value = 10;
+
+                PicCanvas.Width = canvasBitmap.Width;
+                PicCanvas.Height = canvasBitmap.Height;
+
+                PicCanvas.Invalidate();
+            }
+        }
+
         private void btnSaveFile_Click(object sender, EventArgs e)
         {
             SaveFileDialog sfd = new SaveFileDialog();
 
-            sfd.Filter = "PNG 파일 (*.png)|*.png|JPG 파일 (*.jpg)|*.jpg|BMP 파일 (*.bmp)|*.bmp";
-            sfd.Title = "이미지 저장";
-            sfd.FileName = "image";
+            sfd.Filter = "PNG (*.png)|*.png|JPG (*.jpg)|*.jpg|BMP (*.bmp)|*.bmp";
+            sfd.FileName = "image.png";
 
             if (sfd.ShowDialog() == DialogResult.OK)
             {
+                string ext = Path.GetExtension(sfd.FileName).ToLower();
+
                 ImageFormat format = ImageFormat.Png;
 
-                switch (sfd.FilterIndex)
-                {
-                    case 1:
-                        format = ImageFormat.Png;
-                        break;
-                    case 2:
-                        format = ImageFormat.Jpeg;
-                        break;
-                    case 3:
-                        format = ImageFormat.Bmp;
-                        break;
-                }
+                if (ext == ".jpg") format = ImageFormat.Jpeg;
+                else if (ext == ".bmp") format = ImageFormat.Bmp;
 
                 canvasBitmap.Save(sfd.FileName, format);
             }
         }
-
     }
 }

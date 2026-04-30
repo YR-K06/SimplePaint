@@ -41,11 +41,17 @@
             btnOpenFile = new Button();
             btnSaveFile = new Button();
             PicCanvas = new PictureBox();
+            panelCanvas = new Panel();
+            groupBox4 = new GroupBox();
+            trbZoom = new TrackBar();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
             groupBox3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)trbLineWidth).BeginInit();
             ((System.ComponentModel.ISupportInitialize)PicCanvas).BeginInit();
+            panelCanvas.SuspendLayout();
+            groupBox4.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)trbZoom).BeginInit();
             SuspendLayout();
             // 
             // lblAppName
@@ -173,18 +179,47 @@
             // 
             PicCanvas.BackColor = SystemColors.ButtonHighlight;
             PicCanvas.BorderStyle = BorderStyle.FixedSingle;
-            PicCanvas.Location = new Point(26, 217);
+            PicCanvas.Location = new Point(3, 12);
             PicCanvas.Name = "PicCanvas";
-            PicCanvas.Size = new Size(1541, 670);
+            PicCanvas.Size = new Size(1555, 639);
             PicCanvas.TabIndex = 6;
             PicCanvas.TabStop = false;
+            PicCanvas.Click += PicCanvas_Click;
+            // 
+            // panelCanvas
+            // 
+            panelCanvas.AutoScroll = true;
+            panelCanvas.Controls.Add(PicCanvas);
+            panelCanvas.Location = new Point(26, 233);
+            panelCanvas.Name = "panelCanvas";
+            panelCanvas.Size = new Size(1561, 654);
+            panelCanvas.TabIndex = 7;
+            // 
+            // groupBox4
+            // 
+            groupBox4.Controls.Add(trbZoom);
+            groupBox4.Font = new Font("맑은 고딕", 9F, FontStyle.Regular, GraphicsUnit.Point, 129);
+            groupBox4.Location = new Point(1153, 116);
+            groupBox4.Name = "groupBox4";
+            groupBox4.Size = new Size(195, 95);
+            groupBox4.TabIndex = 5;
+            groupBox4.TabStop = false;
+            groupBox4.Text = "이미지 크기";
+            // 
+            // trbZoom
+            // 
+            trbZoom.Location = new Point(0, 30);
+            trbZoom.Name = "trbZoom";
+            trbZoom.Size = new Size(183, 69);
+            trbZoom.TabIndex = 0;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1599, 899);
-            Controls.Add(PicCanvas);
+            Controls.Add(groupBox4);
+            Controls.Add(panelCanvas);
             Controls.Add(btnSaveFile);
             Controls.Add(btnOpenFile);
             Controls.Add(groupBox3);
@@ -199,6 +234,10 @@
             groupBox3.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)trbLineWidth).EndInit();
             ((System.ComponentModel.ISupportInitialize)PicCanvas).EndInit();
+            panelCanvas.ResumeLayout(false);
+            groupBox4.ResumeLayout(false);
+            groupBox4.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)trbZoom).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -217,5 +256,8 @@
         private Button btnOpenFile;
         private Button btnSaveFile;
         private PictureBox PicCanvas;
+        private Panel panelCanvas;
+        private GroupBox groupBox4;
+        private TrackBar trbZoom;
     }
 }
